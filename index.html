@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Group Trip Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: #E2DDD6;
+    --border-strong: #C8C2B8;
+    --text: #1A1714;
+    --text-muted: #7A756E;
+    --text-faint: #AEA9A2;
+    --green: #1D8A5E;
+    --green-bg: #E8F5EE;
+    --green-light: #D0EDE0;
+    --amber: #A06C10;
+    --amber-bg: #FDF3E0;
+    --purple: #5B4DB3;
+    --purple-bg: #EEEDF9;
+    --red: #B33A3A;
+    --red-bg: #FDEAEA;
+    --accent: #1A1714;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .logo span { color: var(--green); }
+
+  .nav { display: flex; gap: 6px; align-items: center; }
+
+  .nav-btn {
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .nav-btn:hover { background: var(--bg); color: var(--text); }
+  .nav-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  /* Main */
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* Name bar */
+  .name-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 16px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .name-bar label { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+
+  .name-bar input {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+    width: 160px;
+  }
+
+  .name-bar input:focus { outline: none; border-color: var(--border-strong); }
+
+  .name-hint { font-size: 12px; color: var(--text-faint); }
+
+  /* Section headings */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .section-head h2 { font-size: 16px; font-weight: 500; }
+
+  .count-badge {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  .listing-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.15s;
+  }
+
+  .listing-card:hover { border-color: var(--border-strong); }
+
+  .card-img-wrap {
+    width: 100%;
+    height: 160px;
+    background: var(--bg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-faint);
+    font-size: 13px;
+    position: relative;
+  }
+
+  .card-img-wrap img { width: 100%; height: 160px; object-fit: cover; display: block; }
+
+  .card-type-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(255,255,255,0.92);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .card-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+  .card-title { font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.3; }
+
+  .card-meta { font-size: 12px; color: var(--text-muted); display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .card-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  .card-link { font-size: 12px; color: var(--green); text-decoration: none; }
+  .card-link:hover { text-decoration: underline; }
+
+  /* Stars */
+  .stars-section label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+
+  .stars { display: flex; gap: 3px; }
+
+  .star {
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--border-strong);
+    line-height: 1;
+    transition: color 0.1s, transform 0.1s;
+    user-select: none;
+  }
+
+  .star:hover, .star.on { color: #D4900A; }
+  .star:hover { transform: scale(1.15); }
+
+  .avg-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .avg-display strong { color: var(--text); font-size: 13px; }
+
+  /* Reactions */
+  .reactions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .reaction-btn {
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .reaction-btn:hover { border-color: var(--border-strong); background: var(--surface); color: var(--text); }
+  .reaction-btn.reacted { background: var(--surface); border-color: var(--border-strong); color: var(--text); font-weight: 500; }
+
+  /* Comments */
+  .comments-section { border-top: 1px solid var(--border); padding-top: 10px; }
+
+  .comment { padding: 5px 0; border-bottom: 1px solid var(--bg); }
+  .comment:last-child { border-bottom: none; }
+
+  .comment-author { font-size: 12px; font-weight: 500; color: var(--text); }
+  .comment-text { font-size: 13px; color: var(--text-muted); }
+
+  .comment-form { display: flex; gap: 6px; margin-top: 8px; }
+
+  .comment-form input {
+    flex: 1;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .comment-form input:focus { outline: none; border-color: var(--border-strong); }
+
+  /* Buttons */
+  .btn {
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.12s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: var(--bg); }
+
+  .btn-green {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .btn-green:hover { background: #167A52; }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .btn-danger {
+    color: var(--red);
+    border-color: #F5C4C4;
+    background: var(--red-bg);
+  }
+
+  .btn-danger:hover { background: #F9D8D8; }
+
+  /* View: hidden */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Admin panel */
+  .admin-layout { display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; align-items: start; }
+
+  @media (max-width: 700px) {
+    .admin-layout { grid-template-columns: 1fr; }
+  }
+
+  .admin-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    position: sticky;
+    top: 72px;
+  }
+
+  .admin-panel h3 { font-size: 14px; font-weight: 500; margin-bottom: 12px; color: var(--text); }
+
+  .field { margin-bottom: 10px; }
+
+  .field label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; }
+
+  .field input, .field textarea {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--border-strong); }
+
+  .field textarea { resize: vertical; min-height: 60px; }
+
+  .status-msg { font-size: 12px; margin: 8px 0; min-height: 16px; }
+  .status-ok { color: var(--green); }
+  .status-err { color: var(--red); }
+  .status-loading { color: var(--text-muted); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  /* Summary table */
+  .summary-wrap { overflow-x: auto; }
+
+  table.summary {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  table.summary th {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  table.summary td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+  }
+
+  table.summary tr:last-child td { border-bottom: none; }
+
+  .rank-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text-faint);
+  }
+
+  .top-rank { color: var(--green); }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    margin: 1px;
+    font-weight: 500;
+  }
+
+  .pill-love { background: var(--green-bg); color: var(--green); }
+  .pill-fire { background: var(--amber-bg); color: var(--amber); }
+  .pill-think { background: var(--purple-bg); color: var(--purple); }
+  .pill-meh { background: #F1EFE8; color: #6B6560; }
+
+  .mini-bar-wrap { background: var(--bg); border-radius: 3px; height: 5px; width: 70px; display: inline-block; vertical-align: middle; margin-left: 6px; overflow: hidden; }
+  .mini-bar { height: 5px; border-radius: 3px; background: var(--green); }
+
+  /* Admin tabs */
+  .admin-main-tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+
+  .atab {
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.12s;
+  }
+
+  .atab:hover { background: var(--bg); color: var(--text); }
+  .atab.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 3rem 1rem; color: var(--text-faint); font-size: 14px; }
+  .empty strong { display: block; font-size: 16px; margin-bottom: 6px; color: var(--text-muted); }
+
+  /* Admin card list */
+  .admin-card-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .admin-card-info { flex: 1; min-width: 0; }
+  .admin-card-title { font-size: 14px; font-weight: 500; }
+  .admin-card-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    main { padding: 1rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">trip<span>vote</span></div>
+  <nav class="nav">
+    <button class="nav-btn active" id="nav-public" onclick="showView('public')">Browse spots</button>
+    <button class="nav-btn" id="nav-admin" onclick="showView('admin')">Organizer</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- PUBLIC VIEW -->
+  <div id="view-public" class="view active">
+    <div class="name-bar">
+      <label>Your name:</label>
+      <input id="voter-name" placeholder="e.g. Jamie" />
+      <span class="name-hint">Used for ratings &amp; comments</span>
+    </div>
+    <div class="section-head">
+      <h2>Vote on potential spots</h2>
+      <span class="count-badge" id="listing-count">0 spots</span>
+    </div>
+    <div id="public-cards" class="cards-grid"></div>
+    <div id="public-empty" class="empty" style="display:none;">
+      <strong>No spots posted yet</strong>
+      Ask your trip organizer to add some listings!
+    </div>
+  </div>
+
+  <!-- ADMIN VIEW -->
+  <div id="view-admin" class="view">
+    <div class="admin-main-tabs">
+      <button class="atab active" id="atab-add-btn" onclick="adminTab('add')">Add listing</button>
+      <button class="atab" id="atab-manage-btn" onclick="adminTab('manage')">Manage listings</button>
+      <button class="atab" id="atab-summary-btn" onclick="adminTab('summary')">Summary &amp; data</button>
+    </div>
+
+    <!-- ADD TAB -->
+    <div id="atab-add">
+      <div class="admin-layout">
+        <div class="admin-panel">
+          <h3>Add a new listing</h3>
+          <div class="field">
+            <label>Listing URL</label>
+            <input id="listing-url" placeholder="https://www.airbnb.com/rooms/..."/>
+          </div>
+          <button class="btn btn-green" style="width:100%;margin-bottom:8px;" onclick="fetchListing()">Fetch details</button>
+          <div id="fetch-status" class="status-msg"></div>
+
+          <hr class="divider"/>
+
+          <div class="field">
+            <label>Title</label>
+            <input id="p-title" placeholder="Lakefront cabin — sleeps 28"/>
+          </div>
+          <div class="field">
+            <label>Location</label>
+            <input id="p-location" placeholder="Lake Winnipesaukee, NH"/>
+          </div>
+          <div class="field">
+            <label>Price</label>
+            <input id="p-price" placeholder="$420/night"/>
+          </div>
+          <div class="field">
+            <label>Capacity</label>
+            <input id="p-capacity" placeholder="28 guests"/>
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <textarea id="p-desc" placeholder="Brief description of the spot..."></textarea>
+          </div>
+          <div class="field">
+            <label>Image URL (optional)</label>
+            <input id="p-img" placeholder="https://..."/>
+          </div>
+          <button class="btn btn-green" style="width:100%;" onclick="addListing()">Add to board</button>
+          <div id="add-status" class="status-msg"></div>
+        </div>
+
+        <div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:1rem;">Paste a URL and click "Fetch details" to auto-fill listing info. Review and edit before adding. You can also fill everything in manually.</p>
+          <div id="admin-preview-cards" class="cards-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGE TAB -->
+    <div id="atab-manage" style="display:none;">
+      <div id="manage-list"></div>
+      <div id="manage-empty" class="empty" style="display:none;">
+        <strong>No listings yet</strong>
+        Add some from the "Add listing" tab.
+      </div>
+    </div>
+
+    <!-- SUMMARY TAB -->
+    <div id="atab-summary" style="display:none;">
+      <div id="summary-content"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const EMOJIS = [
+  {key:'love', label:'Love it', sym:'&#9829;', pill:'pill-love'},
+  {key:'fire', label:'Top pick', sym:'&#9733;', pill:'pill-fire'},
+  {key:'think', label:'Maybe', sym:'&#126;', pill:'pill-think'},
+  {key:'meh', label:'Meh', sym:'&#8230;', pill:'pill-meh'}
+];
+
+let listings = [
+  {id:1,title:'Lakefront cabin — sleeps 28',location:'Lake Winnipesaukee, NH',price:'$420/night',capacity:'28 guests',desc:'Private dock, fire pit, 4 bathrooms, game room. Stunning lake views.',img:'',url:'#',reactions:{love:4,fire:3,think:2,meh:0},comments:[{name:'Alex',text:'The dock is perfect for our whole group!'},{name:'Sam',text:'Little pricey — worth it though?'}],ratings:[{name:'Alex',val:5},{name:'Sam',val:4},{name:'Jordan',val:4}]},
+  {id:2,title:'Mountain group retreat',location:'White Mountains, NH',price:'$280/night',capacity:'24 guests',desc:'Two adjacent cabins, hiking trails on-site, outdoor kitchen and fire pit.',img:'',url:'#',reactions:{love:2,fire:5,think:1,meh:1},comments:[{name:'Jordan',text:'Love the hiking access!'}],ratings:[{name:'Jordan',val:5},{name:'Alex',val:3}]},
+  {id:3,title:'Campground — group sites',location:'Acadia National Park, ME',price:'$85/night',capacity:'30 guests',desc:'Group tent sites near the ocean. Bathhouse on-site. Great budget option.',img:'',url:'#',reactions:{love:1,fire:0,think:3,meh:4},comments:[{name:'Sam',text:'Not sure about sleeping on the ground...'}],ratings:[{name:'Sam',val:2},{name:'Alex',val:3}]}
+];
+let nextId = 4;
+let currentAdminTab = 'add';
+
+function voterName() {
+  return (document.getElementById('voter-name').value||'').trim() || 'Anonymous';
+}
+
+function avgRating(l) {
+  if (!l.ratings.length) return null;
+  return (l.ratings.reduce((a,r)=>a+r.val,0)/l.ratings.length).toFixed(1);
+}
+
+function totalReactions(l) {
+  return Object.values(l.reactions).reduce((a,b)=>a+b,0);
+}
+
+function showView(v) {
+  document.getElementById('view-public').classList.toggle('active', v==='public');
+  document.getElementById('view-admin').classList.toggle('active', v==='admin');
+  document.getElementById('nav-public').classList.toggle('active', v==='public');
+  document.getElementById('nav-admin').classList.toggle('active', v==='admin');
+  if (v==='public') renderPublic();
+  if (v==='admin') renderAdminCurrent();
+}
+
+function adminTab(t) {
+  currentAdminTab = t;
+  ['add','manage','summary'].forEach(tab => {
+    document.getElementById('atab-'+tab).style.display = tab===t ? 'block' : 'none';
+    document.getElementById('atab-'+tab+'-btn').classList.toggle('active', tab===t);
+  });
+  if (t==='manage') renderManage();
+  if (t==='summary') renderSummary();
+}
+
+function renderAdminCurrent() {
+  adminTab(currentAdminTab);
+}
+
+function starHTML(listingId, currentVal, readonly) {
+  return [1,2,3,4,5].map(i =>
+    `<span class="star${currentVal>=i?' on':''}" ${readonly?'style="cursor:default;font-size:16px;"':''} ${!readonly?`onclick="rate(${listingId},${i})"`:''}>&#9733;</span>`
+  ).join('');
+}
+
+function renderPublic() {
+  const grid = document.getElementById('public-cards');
+  const empty = document.getElementById('public-empty');
+  const countEl = document.getElementById('listing-count');
+  countEl.textContent = listings.length + ' spot' + (listings.length!==1?'s':'');
+
+  if (!listings.length) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = listings.map(l => {
+    const avg = avgRating(l);
+    const myRatingObj = l.ratings.find(r=>r.name===voterName());
+    const myRating = myRatingObj ? myRatingObj.val : 0;
+    return `
+    <div class="listing-card">
+      <div class="card-img-wrap">
+        ${l.img ? `<img src="${l.img}" onerror="this.parentElement.innerHTML='<span>No image</span>'"/>` : '<span>No image</span>'}
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="card-title">${l.title}</div>
+          <div class="card-meta">
+            <span>&#128205; ${l.location}</span>
+            <span>&#128179; ${l.price}</span>
+            <span>&#128101; ${l.capacity}</span>
+          </div>
+          ${l.url && l.url!=='#' ? `<a class="card-link" href="${l.url}" target="_blank">View original listing &#8599;</a>` : ''}
+        </div>
+        <div class="card-desc">${l.desc}</div>
+
+        <div class="stars-section">
+          <label>Your rating:</label>
+          <div class="stars" id="stars-${l.id}">${starHTML(l.id, myRating, false)}</div>
+          ${avg ? `<div class="avg-display">Group avg: <strong>${avg}/5</strong><span class="mini-bar-wrap"><span class="mini-bar" style="width:${(avg/5*100).toFixed(0)}%"></span></span><span style="color:var(--text-faint)">(${l.ratings.length} vote${l.ratings.length!==1?'s':''})</span></div>` : '<div class="avg-display" style="color:var(--text-faint);">No ratings yet — be first!</div>'}
+        </div>
+
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;">React:</div>
+          <div class="reactions">
+            ${EMOJIS.map(e=>`<button class="reaction-btn${l.reactions[e.key]>0?' reacted':''}" onclick="react(${l.id},'${e.key}')">${e.sym} ${e.label}${l.reactions[e.key]>0?' · <strong>'+l.reactions[e.key]+'</strong>':''}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="comments-section">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Comments (${l.comments.length})</div>
+          <div class="comments-list">
+            ${l.comments.length ? l.comments.map(c=>`<div class="comment"><span class="comment-author">${c.name}:</span> <span class="comment-text">${c.text}</span></div>`).join('') : '<div style="font-size:13px;color:var(--text-faint);padding:4px 0;">No comments yet.</div>'}
+          </div>
+          <div class="comment-form">
+            <input id="cin-${l.id}" placeholder="Add a comment..." onkeydown="if(event.key==='Enter')postComment(${l.id})"/>
+            <button class="btn btn-sm" onclick="postComment(${l.id})">Post</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderManage() {
+  const el = document.getElementById('manage-list');
+  const empty = document.getElementById('manage-empty');
+  if (!listings.length) {
+    el.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  el.innerHTML = listings.map(l => `
+    <div class="admin-card-row">
+      <div class="admin-card-info">
+        <div class="admin-card-title">${l.title}</div>
+        <div class="admin-card-sub">${l.location} · ${l.price} · ${l.capacity} · ${l.ratings.length} ratings · ${totalReactions(l)} reactions</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <span style="font-size:13px;color:var(--text-muted);align-self:center;">${avgRating(l) ? '&#9733; '+avgRating(l) : 'No ratings'}</span>
+        <button class="btn btn-sm btn-danger" onclick="removeListing(${l.id})">Remove</button>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function renderSummary() {
+  const el = document.getElementById('summary-content');
+  if (!listings.length) {
+    el.innerHTML = '<div class="empty"><strong>No listings yet</strong>Add some from the "Add listing" tab.</div>';
+    return;
+  }
+  const sorted = [...listings].sort((a,b)=>(parseFloat(avgRating(b))||0)-(parseFloat(avgRating(a))||0));
+  const allVoters = [...new Set(listings.flatMap(l=>l.ratings.map(r=>r.name)))];
+
+  el.innerHTML = `
+    <p style="font-size:13px;color:var(--text-muted);margin-bottom:1.25rem;">Ranked by average star rating. All voter data shown for your decision-making.</p>
+    <div class="summary-wrap">
+    <table class="summary">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Listing</th>
+          <th>Avg rating</th>
+          <th>All ratings</th>
+          <th>Reactions</th>
+          <th>Comments</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sorted.map((l,i)=>{
+          const avg = avgRating(l);
+          const reactionBreakdown = EMOJIS.filter(e=>l.reactions[e.key]>0)
+            .sort((a,b)=>l.reactions[b.key]-l.reactions[a.key])
+            .map(e=>`<span class="pill ${e.pill}">${e.sym} ${e.label}: ${l.reactions[e.key]}</span>`).join('');
+          return `<tr>
+            <td><span class="rank-num ${i===0?'top-rank':''}">${i+1}</span></td>
+            <td>
+              <strong>${l.title}</strong><br/>
+              <span style="font-size:12px;color:var(--text-muted);">${l.location} · ${l.price} · ${l.capacity}</span>
+            </td>
+            <td>
+              ${avg ? `<strong>${avg}</strong>/5<span class="mini-bar-wrap"><span class="mini-bar" style="width:${(avg/5*100).toFixed(0)}%"></span></span><br/><span style="font-size:12px;color:var(--text-muted);">${l.ratings.length} voter${l.ratings.length!==1?'s':''}</span>` : '<span style="color:var(--text-faint);">No ratings</span>'}
+            </td>
+            <td style="font-size:12px;">
+              ${l.ratings.length ? l.ratings.map(r=>`<span style="display:inline-block;margin-right:8px;margin-bottom:2px;"><strong>${r.name}</strong>: ${r.val}&#9733;</span>`).join('') : '<span style="color:var(--text-faint);">—</span>'}
+            </td>
+            <td>${reactionBreakdown || '<span style="color:var(--text-faint);">—</span>'}</td>
+            <td style="font-size:12px;max-width:200px;">
+              ${l.comments.length ? l.comments.map(c=>`<div style="margin-bottom:4px;"><strong>${c.name}:</strong> <span style="color:var(--text-muted);">${c.text}</span></div>`).join('') : '<span style="color:var(--text-faint);">—</span>'}
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+    </div>
+    <div style="margin-top:1.5rem;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);">
+      <div style="font-size:13px;font-weight:500;margin-bottom:8px;">Participation</div>
+      <div style="font-size:13px;color:var(--text-muted);">${allVoters.length} voter${allVoters.length!==1?'s':''} so far: <strong>${allVoters.join(', ')||'—'}</strong></div>
+    </div>`;
+}
+
+function rate(id, val) {
+  const name = voterName();
+  const l = listings.find(l=>l.id===id);
+  const existing = l.ratings.find(r=>r.name===name);
+  if (existing) existing.val = val; else l.ratings.push({name, val});
+  renderPublic();
+}
+
+function react(id, key) {
+  listings.find(l=>l.id===id).reactions[key]++;
+  renderPublic();
+}
+
+function postComment(id) {
+  const inp = document.getElementById('cin-'+id);
+  const text = inp.value.trim();
+  if (!text) return;
+  listings.find(l=>l.id===id).comments.push({name: voterName(), text});
+  inp.value = '';
+  renderPublic();
+}
+
+function removeListing(id) {
+  if (!confirm('Remove this listing?')) return;
+  listings = listings.filter(l=>l.id!==id);
+  renderManage();
+}
+
+async function fetchListing() {
+  const url = document.getElementById('listing-url').value.trim();
+  const status = document.getElementById('fetch-status');
+  if (!url) { status.textContent = 'Please enter a URL first.'; status.className='status-msg status-err'; return; }
+  status.textContent = 'Fetching listing details...';
+  status.className = 'status-msg status-loading';
+
+  const prompt = `Extract listing details from this URL: ${url}
+
+Return ONLY a JSON object — no markdown, no explanation, no backticks:
+{"title":"...","location":"...","price":"$X/night","capacity":"X guests","desc":"One concise sentence.","img":""}
+
+If you cannot access the URL, generate realistic placeholder values based on the domain and URL structure. Keep all values short and practical.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        messages: [{role:'user', content: prompt}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content.map(b=>b.text||'').join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    document.getElementById('p-title').value = parsed.title || '';
+    document.getElementById('p-location').value = parsed.location || '';
+    document.getElementById('p-price').value = parsed.price || '';
+    document.getElementById('p-capacity').value = parsed.capacity || '';
+    document.getElementById('p-desc').value = parsed.desc || '';
+    document.getElementById('p-img').value = parsed.img || '';
+    status.textContent = 'Details fetched — review and edit below, then click "Add to board".';
+    status.className = 'status-msg status-ok';
+  } catch(e) {
+    status.textContent = 'Could not auto-fill. Fill in details manually below.';
+    status.className = 'status-msg status-err';
+  }
+}
+
+function addListing() {
+  const title = document.getElementById('p-title').value.trim();
+  if (!title) {
+    document.getElementById('add-status').textContent = 'Please enter a title.';
+    document.getElementById('add-status').className = 'status-msg status-err';
+    return;
+  }
+  const l = {
+    id: nextId++,
+    title,
+    location: document.getElementById('p-location').value || '',
+    price: document.getElementById('p-price').value || '',
+    capacity: document.getElementById('p-capacity').value || '',
+    desc: document.getElementById('p-desc').value || '',
+    img: document.getElementById('p-img').value || '',
+    url: document.getElementById('listing-url').value || '#',
+    reactions: {love:0,fire:0,think:0,meh:0},
+    comments: [],
+    ratings: []
+  };
+  listings.push(l);
+  ['listing-url','p-title','p-location','p-price','p-capacity','p-desc','p-img'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('fetch-status').textContent = '';
+  document.getElementById('add-status').textContent = 'Listing added to the board!';
+  document.getElementById('add-status').className = 'status-msg status-ok';
+  setTimeout(()=>document.getElementById('add-status').textContent='', 3000);
+}
+
+// Init
+renderPublic();
+</script>
+</body>
+</html>
